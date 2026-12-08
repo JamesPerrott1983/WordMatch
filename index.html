@@ -239,9 +239,47 @@
   .saved-msg{color:#86efac;font-weight:bold;opacity:0;transition:opacity .3s}
   .saved-msg.show{opacity:1}
   footer{color:#8b97c9;text-align:center;margin-top:18px;font-size:.85rem}
+  /* ===== Game-mode picker ===== */
+  .mode-cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+  .mode-card{cursor:pointer;border:1px solid rgba(120,140,255,.3);border-radius:20px;padding:22px 26px;min-width:230px;max-width:46vw;background:linear-gradient(180deg,#1c2a63,#141d47);color:#eaf0ff;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .08s,filter .12s;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .mode-card:hover{transform:translateY(-3px);filter:brightness(1.08)}
+  .mode-card .mc-ic{font-size:2.4rem}
+  .mode-card .mc-t{font-weight:900;font-size:1.3rem}
+  .mode-card .mc-s{font-size:.85rem;color:#c7d2ff;text-align:center}
+  #modeSentences{background:linear-gradient(180deg,#3b2a63,#241a47);border-color:rgba(192,132,252,.35)}
+  /* ===== Sentence setup ===== */
+  .sent-setup{display:flex;flex-direction:column;gap:14px;max-width:460px;margin:12px auto 20px}
+  .ss-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 16px}
+  .ss-label{font-weight:bold;color:#dbe4ff}
+  .ss-opts{display:flex;gap:6px;flex-wrap:wrap}
+  .ss-opt{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dbe4ff;border-radius:10px;padding:7px 13px;cursor:pointer;font-weight:bold}
+  .ss-opt.active{background:linear-gradient(135deg,var(--en1),var(--en2));color:#fff;border-color:#7dd3fc}
+  /* ===== Sentence game ===== */
+  .sent-prompt-label{text-align:center;color:#fda4c7;font-weight:bold;letter-spacing:1px;text-transform:uppercase;font-size:.8rem;margin-bottom:8px}
+  .sent-prompt{text-align:center;font-size:1.5rem;font-weight:bold;color:#fff;background:linear-gradient(180deg,var(--cs1),var(--cs2));border-radius:16px;padding:20px 18px;margin:0 auto 18px;max-width:760px;box-shadow:0 8px 20px rgba(219,39,119,.35)}
+  .sent-options{display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto}
+  .sent-opt{position:relative;text-align:left;border:none;border-radius:14px;padding:15px 18px;font-size:1.1rem;font-weight:bold;cursor:pointer;color:#fff;background:linear-gradient(180deg,var(--en1),var(--en2));box-shadow:0 5px 0 #14346f;transition:transform .08s,filter .12s}
+  .sent-opt:hover{filter:brightness(1.07)}
+  .sent-opt:active{transform:translateY(2px)}
+  .sent-opt.done{cursor:default}
+  .sent-opt.correct{background:linear-gradient(180deg,var(--good1),var(--good2))!important;box-shadow:0 5px 0 #0f6b32!important}
+  .sent-opt.correct::after{content:" ✓";font-weight:900}
+  .sent-opt.wrong{background:linear-gradient(180deg,#fb7185,#e11d48)!important;box-shadow:0 5px 0 #8a1330!important}
+  .sent-opt.done:not(.correct):not(.wrong){opacity:.5}
+  .sent-qa{flex-direction:column;align-items:stretch;gap:6px}
+  .sent-qa .q{color:#dbe4ff;font-weight:bold}
+  .sent-qa .a{color:#7dd3fc}
+  .sent-qa.miss .q{color:#fca5a5}
+  #sentReviewBody{display:flex;flex-direction:column;gap:10px}
+  /* ===== year-type chooser in input modal ===== */
+  .type-row{display:flex;gap:8px;margin-bottom:10px}
+  .type-opt{flex:1;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#dbe4ff;border-radius:10px;padding:11px;cursor:pointer;font-weight:bold}
+  .type-opt.active{background:linear-gradient(135deg,var(--en1),var(--en2));color:#fff;border-color:#7dd3fc}
+  table.edit input.wrongc{color:#fca5a5;font-weight:bold}
   @media(max-width:600px){
     .logo{height:54px}.word{font-size:1rem;padding:13px 8px}.panel{padding:16px}
     .board{gap:11px}.qa-grid{grid-template-columns:1fr}.center h2{font-size:1.5rem}
+    .sent-prompt{font-size:1.2rem}.mode-card{min-width:0;width:100%}
   }
 </style>
 </head>
@@ -261,14 +299,28 @@
     <div class="panel" id="startScreen">
       <div class="hero">
         <img class="biglogo" id="heroLogo" alt="Word Match">
-        <p>Match every word to its <b class="cs">Czech</b> translation.<br>
-           <b>3 rounds · 10 words each.</b> Race the clock!</p>
+        <p>Two games: <b class="en">match</b> the words, or pick the <b class="cs">correct sentence</b>.<br>
+           Czech ↔ English &amp; German.</p>
         <button class="btn" id="startBtn">Start Game</button>
         <div class="chips">
           <span class="chip c1">⚡ <b>Learn<br>fast</b></span>
           <span class="chip c2">🧠 <b>Build<br>vocabulary</b></span>
           <span class="chip c3">🏆 <b>Beat<br>the clock</b></span>
         </div>
+      </div>
+    </div>
+
+    <!-- Game-mode picker -->
+    <div class="panel hidden" id="modeScreen">
+      <div class="year-pick">
+        <span class="emoji">🎮</span>
+        <h2>Choose a game</h2>
+        <p>How would you like to practise?</p>
+        <div class="mode-cards">
+          <button class="mode-card" id="modeWords"><span class="mc-ic">🔤</span><span class="mc-t">Word Match</span><span class="mc-s">Match English words to Czech</span></button>
+          <button class="mode-card" id="modeSentences"><span class="mc-ic">📝</span><span class="mc-t">Sentence Match</span><span class="mc-s">Read Czech, pick the correct English sentence</span></button>
+        </div>
+        <div class="year-back"><button id="modeBack">← Back</button></div>
       </div>
     </div>
 
@@ -347,6 +399,54 @@
       </div>
       <div class="center"><button class="btn small" id="playAgainBtn">Play again 🔁</button></div>
     </div>
+
+    <!-- Sentence Match — setup -->
+    <div class="panel hidden" id="sentSetupScreen">
+      <div class="year-pick">
+        <span class="emoji">📝</span>
+        <h2>Sentence Match</h2>
+        <p id="sentSetupSub">Czech ↔ English · Year …</p>
+        <div class="sent-setup">
+          <div class="ss-row"><span class="ss-label">Answer choices</span><div class="ss-opts" id="ssChoices"></div></div>
+          <div class="ss-row"><span class="ss-label">Questions</span><div class="ss-opts" id="ssCount"></div></div>
+        </div>
+        <button class="btn" id="sentStartBtn">Start</button>
+        <div class="year-back"><button id="sentSetupBack">← Back</button></div>
+      </div>
+    </div>
+
+    <!-- Sentence Match — game -->
+    <div class="panel hidden" id="sentGameScreen">
+      <div class="status">
+        <div class="pills">
+          <span class="pill round"><span>Q</span> <span class="big" id="sentQNum">1</span><span>/ <span id="sentQTotal">10</span></span></span>
+          <span class="pill left">✅ <span class="big" id="sentScore">0</span></span>
+        </div>
+      </div>
+      <div class="progress"><div id="sentProgress"></div></div>
+      <div class="sent-prompt-label">🇨🇿 Vyber správný překlad</div>
+      <div class="sent-prompt" id="sentPrompt">…</div>
+      <div class="sent-options" id="sentOptions"></div>
+    </div>
+
+    <!-- Sentence Match — end -->
+    <div class="panel hidden" id="sentEndScreen">
+      <div class="center">
+        <span class="emoji">🏆</span>
+        <h2>Finished!</h2>
+        <p id="sentFinalStats">You scored 0 / 0.</p>
+        <p id="sentFinalMsg"></p>
+      </div>
+      <div class="review" id="sentReview">
+        <div class="review-head">
+          <h3>📋 Sentences — questions &amp; answers</h3>
+          <button class="toggle" data-target="sentReview">🙈 Hide answers</button>
+        </div>
+        <div id="sentReviewBody"></div>
+        <div class="review-note">✓ = correct, ✗ = missed. Hide the answers to quiz the class.</div>
+      </div>
+      <div class="center"><button class="btn small" id="sentPlayAgainBtn">Play again 🔁</button></div>
+    </div>
   </div>
 
   <!-- ============ TEACHER VIEW ============ -->
@@ -381,10 +481,10 @@
         <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="display:none">
       </div>
       <table class="edit">
-        <thead><tr><th style="width:34%" id="thForeign">🇬🇧 English</th><th style="width:34%">🇨🇿 Čeština</th><th style="width:22%">Always use</th><th></th></tr></thead>
+        <thead><tr id="editHeadRow"><th style="width:34%" id="thForeign">🇬🇧 English</th><th style="width:34%" id="thCzech">🇨🇿 Čeština</th><th style="width:22%">Always use</th><th></th></tr></thead>
         <tbody id="editBody"></tbody>
       </table>
-      <div class="count-note"><span id="wordCount">0</span> words in Czech ↔ <span id="wordCountLang">English</span> · Year <span id="wordCountYear">6</span>.</div>
+      <div class="count-note"><span id="wordCount">0</span> <span id="wordNoun">words</span> in Czech ↔ <span id="wordCountLang">English</span> · Year <span id="wordCountYear">6</span>.</div>
       <div class="savebar">
         <button class="mini save" id="saveBtn" style="font-size:1.05rem;padding:13px 22px">💾 Save changes</button>
         <span class="saved-msg" id="savedMsg">✓ Saved!</span>
@@ -401,6 +501,10 @@
     <div class="modal">
       <h3 id="inputTitle"></h3>
       <p class="modal-note" id="inputDesc" style="margin-top:0"></p>
+      <div class="type-row hidden" id="inputTypeRow">
+        <button type="button" class="type-opt" data-type="words">🔤 Word match</button>
+        <button type="button" class="type-opt" data-type="sentences">📝 Sentence match</button>
+      </div>
       <input class="search" id="inputA" style="margin-bottom:10px">
       <input class="search hidden" id="inputB" style="margin-bottom:10px">
       <div class="modal-actions">
@@ -1142,7 +1246,7 @@ const MAX_ALWAYS = 30;
 const REG_KEY = "wordmatch_registry_v5";
 const wordsKey = (lang,y) => "wordmatch_v5_"+lang+"_"+y;
 
-function cloneWord(w){ const o={en:w.en, cs:w.cs}; if(w.always) o.always=true; return o; }
+function cloneWord(w){ const o={en:w.en, cs:w.cs}; if(w.always) o.always=true; if(Array.isArray(w.wrong)&&w.wrong.length) o.wrong=w.wrong.slice(); return o; }
 function defaultRegistry(){
   const langs={}, order=Object.keys(BUILTIN);
   order.forEach(id=>{ langs[id]={ label:BUILTIN[id].label, flag:BUILTIN[id].flag, builtin:true, years:Object.keys(BUILTIN[id].years) }; });
@@ -1156,6 +1260,9 @@ function langLabel(id){ return (registry.langs[id]&&registry.langs[id].label)||i
 function langFlag(id){ return (registry.langs[id]&&registry.langs[id].flag)||"🌐"; }
 function langImg(id){ return BUILTIN[id]?BUILTIN[id].img:null; }
 function langYears(id){ return (registry.langs[id]&&registry.langs[id].years)||[]; }
+function yearType(lang,y){ const m=registry.langs[lang]&&registry.langs[lang].yearType; return (m&&m[y])||"words"; }
+function setYearType(lang,y,t){ if(!registry.langs[lang].yearType) registry.langs[lang].yearType={}; registry.langs[lang].yearType[y]=t; }
+function clearYearType(lang,y){ if(registry.langs[lang]&&registry.langs[lang].yearType) delete registry.langs[lang].yearType[y]; }
 function slugId(label){ let base=(label||"").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,12)||"lang"; let id=base,i=2; while(registry.langs[id]){ id=base+i; i++; } return id; }
 
 const DICTS = {};
@@ -1365,6 +1472,99 @@ function endRound(){
 function nextRound(){ game.roundIdx++; showScreen("gameScreen"); renderRound(); }
 function pickPraise(){ const p=["Great job! 🌟","Well done! 👏","Awesome! 🎉","Brilliant! ✨","Super! 💪","Fantastic! 🙌"]; return p[Math.floor(Math.random()*p.length)]; }
 
+/* =========================================================
+   SENTENCE MATCH — Czech prompt, pick the correct English
+   item = { cs:<Czech>, en:<correct English>, wrong:[<distractors>], always? }
+   ========================================================= */
+let sentCfg = { lang:null, year:null, choices:2, count:10 };
+let sent = null;
+const SS_CHOICES=[2,3,4,5], SS_COUNTS=[5,10,15,20,"All"];
+function renderSsOptions(){
+  const maxPool = ensure(sentCfg.lang,sentCfg.year).filter(w=>w.en&&w.en.trim()&&w.cs&&w.cs.trim()).length;
+  const cBox=el("ssChoices"); cBox.innerHTML="";
+  SS_CHOICES.forEach(n=>{
+    if(n>Math.max(2,maxPool)) return;
+    const b=document.createElement("button"); b.className="ss-opt"+(sentCfg.choices===n?" active":""); b.textContent=n;
+    b.addEventListener("click",()=>{ sentCfg.choices=n; renderSsOptions(); });
+    cBox.appendChild(b);
+  });
+  const qBox=el("ssCount"); qBox.innerHTML="";
+  SS_COUNTS.forEach(n=>{
+    const b=document.createElement("button"); b.className="ss-opt"+(sentCfg.count===n?" active":""); b.textContent=n;
+    b.addEventListener("click",()=>{ sentCfg.count=n; renderSsOptions(); });
+    qBox.appendChild(b);
+  });
+}
+function openSentSetup(lang,y){
+  sentCfg.lang=lang; sentCfg.year=y;
+  el("sentSetupSub").textContent="Czech ↔ "+langLabel(lang)+" · Year "+y;
+  renderSsOptions();
+  showScreen("sentSetupScreen");
+}
+function startSentGame(){
+  const all=ensure(sentCfg.lang,sentCfg.year).filter(w=>w.en&&w.en.trim()&&w.cs&&w.cs.trim());
+  if(all.length<2){ flash("Need at least 2 sentences in this set","no"); return; }
+  const want = sentCfg.count==="All" ? all.length : Math.min(sentCfg.count, all.length);
+  let qs = shuffle(all.filter(w=>w.always));
+  const rest = shuffle(all.filter(w=>!w.always));
+  for(const w of rest){ if(qs.length>=want) break; qs.push(w); }
+  qs = shuffle(qs).slice(0, want);
+  sent = { items:qs, pool:all, idx:0, score:0, log:[], choices:sentCfg.choices, answered:false };
+  gameActive=true;
+  el("sentQTotal").textContent=sent.items.length;
+  showScreen("sentGameScreen");
+  renderSentQuestion();
+}
+function sentOptionsFor(q){
+  const opts=[q.en]; const seen=new Set([q.en.toLowerCase()]);
+  shuffle(Array.isArray(q.wrong)?q.wrong:[]).forEach(w=>{ const k=String(w).toLowerCase(); if(w && !seen.has(k) && opts.length<sent.choices){ seen.add(k); opts.push(w); } });
+  if(opts.length<sent.choices){
+    shuffle(sent.pool).forEach(it=>{ const k=it.en.toLowerCase(); if(!seen.has(k) && opts.length<sent.choices){ seen.add(k); opts.push(it.en); } });
+  }
+  return shuffle(opts);
+}
+function renderSentQuestion(){
+  sent.answered=false;
+  const q=sent.items[sent.idx];
+  el("sentQNum").textContent=sent.idx+1;
+  el("sentScore").textContent=sent.score;
+  el("sentProgress").style.width=(sent.idx/sent.items.length*100)+"%";
+  el("sentPrompt").textContent=q.cs;
+  const box=el("sentOptions"); box.innerHTML="";
+  sentOptionsFor(q).forEach(text=>{
+    const b=document.createElement("button"); b.className="sent-opt"; b.textContent=text;
+    b.addEventListener("click",()=>answerSent(b,text,q));
+    box.appendChild(b);
+  });
+}
+function answerSent(btn,text,q){
+  if(sent.answered) return; sent.answered=true;
+  const ok = text===q.en;
+  [...el("sentOptions").children].forEach(b=>{ b.disabled=true; b.classList.add("done"); if(b.textContent===q.en) b.classList.add("correct"); });
+  if(!ok) btn.classList.add("wrong");
+  if(ok){ sent.score++; flash("Správně! ✓","ok"); } else { flash("Správná odpověď je zvýrazněná","no"); }
+  sent.log.push({cs:q.cs, en:q.en, chosen:text, ok});
+  el("sentScore").textContent=sent.score;
+  el("sentProgress").style.width=((sent.idx+1)/sent.items.length*100)+"%";
+  setTimeout(()=>{ sent.idx++; if(sent.idx>=sent.items.length) endSent(); else renderSentQuestion(); }, ok?900:1600);
+}
+function endSent(){
+  gameActive=false;
+  const tot=sent.items.length, pct=tot?sent.score/tot:0;
+  el("sentFinalStats").textContent="You scored "+sent.score+" / "+tot+".";
+  el("sentFinalMsg").textContent = pct===1?"🌟 Perfect!":pct>=0.7?"👏 Great work!":pct>=0.4?"🙂 Keep practising!":"💪 Try again!";
+  const wrap=el("sentReviewBody"); wrap.innerHTML="";
+  sent.log.forEach(it=>{
+    const d=document.createElement("div"); d.className="qa sent-qa"+(it.ok?"":" miss");
+    const q=document.createElement("div"); q.className="q"; q.textContent=(it.ok?"✓ ":"✗ ")+it.cs;
+    const a=document.createElement("div"); a.className="a"; a.textContent=it.en;
+    a.addEventListener("click",()=>a.classList.toggle("revealed"));
+    d.appendChild(q); d.appendChild(a); wrap.appendChild(d);
+  });
+  resetReviewToggle("sentReview");
+  showScreen("sentEndScreen");
+}
+
 /* ---- Q&A review rendering ---- */
 function qaRow(pair){
   const d=document.createElement("div"); d.className="qa";
@@ -1402,8 +1602,10 @@ document.querySelectorAll(".toggle").forEach(btn=>{
 });
 
 /* ---- screen + toast ---- */
-const SCREENS=["startScreen","langScreen","yearScreen","gameScreen","roundScreen","endScreen"];
+const SCREENS=["startScreen","modeScreen","langScreen","yearScreen","gameScreen","roundScreen","endScreen","sentSetupScreen","sentGameScreen","sentEndScreen"];
 function showScreen(id){ SCREENS.forEach(s=>el(s).classList.toggle("hidden", s!==id)); }
+let playMode="words";
+function openModeModal(){ showScreen("modeScreen"); }
 function langCardEl(id, opts){
   const b=document.createElement("button");
   b.className="lang-card"+(opts.mini?" mini":"");
@@ -1413,25 +1615,31 @@ function langCardEl(id, opts){
   b.addEventListener("click",opts.onClick);
   return b;
 }
-async function openLangModal(){
+async function openLangModal(mode){
+  if(mode) playMode=mode;
   showScreen("langScreen");
   if(cloudEnabled){ try{ const doc=await cloudLoad(); if(doc) hydrateFromDoc(doc); }catch(e){} }
   const wrap=el("playLangCards"); wrap.innerHTML="";
-  registry.order.forEach(id=>{ wrap.appendChild(langCardEl(id,{onClick:()=>openYearModal(id)})); });
+  const langs=registry.order.filter(id=>langYears(id).some(y=>yearType(id,y)===playMode));
+  if(!langs.length){
+    wrap.innerHTML='<p style="color:#c7d2ff;max-width:460px;margin:0 auto">No '+(playMode==="sentences"?"sentence sets":"word lists")+' yet. A teacher can add one in the Teacher area.</p>';
+    return;
+  }
+  langs.forEach(id=>{ wrap.appendChild(langCardEl(id,{onClick:()=>openYearModal(id)})); });
 }
 function openYearModal(lang){
-  const years=langYears(lang);
+  const years=langYears(lang).filter(y=>yearType(lang,y)===playMode);
   const wrap=el("yearCards"); wrap.innerHTML="";
-  if(!years.length){ startGame(lang,null); return; }
+  const noun=playMode==="sentences"?"sentences":"words";
   years.forEach((y,i)=>{
     const cnt=ensure(lang,y).filter(w=>w.en.trim()&&w.cs.trim()).length;
     const b=document.createElement("button");
     b.className="year-card"+(i%2?" y7":"");
-    b.innerHTML='<span class="yr">Year '+escapeHtml(y)+'</span><span class="yr-sub">'+cnt+' words</span>';
-    b.addEventListener("click",()=>startGame(lang,y));
+    b.innerHTML='<span class="yr">Year '+escapeHtml(y)+'</span><span class="yr-sub">'+cnt+' '+noun+'</span>';
+    b.addEventListener("click",()=> playMode==="sentences" ? openSentSetup(lang,y) : startGame(lang,y));
     wrap.appendChild(b);
   });
-  el("yearPickSub").textContent="Czech ↔ "+langLabel(lang)+" · choose the year group";
+  el("yearPickSub").textContent=(playMode==="sentences"?"📝 Sentence Match":"🔤 Word Match")+" · Czech ↔ "+langLabel(lang)+" · choose the year group";
   showScreen("yearScreen");
 }
 let toastId=null;
@@ -1446,45 +1654,61 @@ function updateAlwaysInfo(){
   el("alwaysCount").textContent=n;
   el("alwaysInfo").classList.toggle("full", n>=MAX_ALWAYS);
 }
+function updateTeacherHeaders(){
+  const sentMode = yearType(teacherLang,teacherYear)==="sentences";
+  const head=el("editHeadRow");
+  if(sentMode){
+    head.innerHTML='<th style="width:30%">🇨🇿 Czech sentence</th><th style="width:30%" id="thForeign">✅ Correct '+escapeHtml(langLabel(teacherLang))+'</th><th style="width:24%">✗ Wrong answer(s)</th><th>⭐</th><th></th>';
+  } else {
+    head.innerHTML='<th style="width:34%" id="thForeign">'+langFlag(teacherLang)+' '+escapeHtml(langLabel(teacherLang))+'</th><th style="width:34%" id="thCzech">🇨🇿 Čeština</th><th style="width:22%">Always use</th><th></th>';
+  }
+}
 function renderTeacher(filter){
   const body=el("editBody"); body.innerHTML="";
   const f=(filter||"").trim().toLowerCase();
+  const sentMode = yearType(teacherLang,teacherYear)==="sentences";
+  updateTeacherHeaders();
+  function inTd(cls, val, set){
+    const td=document.createElement("td");
+    const inp=document.createElement("input"); inp.className=cls; inp.value=val||"";
+    inp.addEventListener("input",()=>{ set(inp.value); inp.classList.add("changed"); });
+    td.appendChild(inp); return td;
+  }
   WORDS.forEach((w,idx)=>{
-    if(f && !(w.en.toLowerCase().includes(f)||w.cs.toLowerCase().includes(f))) return;
+    const hay=((w.en||"")+" "+(w.cs||"")+" "+((w.wrong||[]).join(" "))).toLowerCase();
+    if(f && !hay.includes(f)) return;
     const tr=document.createElement("tr");
-    const tdEn=document.createElement("td");
-    const inEn=document.createElement("input"); inEn.className="enc"; inEn.value=w.en;
-    inEn.addEventListener("input",()=>{WORDS[idx].en=inEn.value; inEn.classList.add("changed");});
-    tdEn.appendChild(inEn);
-    const tdCs=document.createElement("td");
-    const inCs=document.createElement("input"); inCs.className="csc"; inCs.value=w.cs;
-    inCs.addEventListener("input",()=>{WORDS[idx].cs=inCs.value; inCs.classList.add("changed");});
-    tdCs.appendChild(inCs);
+    if(sentMode){
+      tr.appendChild(inTd("csc", w.cs, v=>WORDS[idx].cs=v));
+      tr.appendChild(inTd("enc", w.en, v=>WORDS[idx].en=v));
+      tr.appendChild(inTd("wrongc", (w.wrong||[]).join(" | "), v=>{ WORDS[idx].wrong = v.split("|").map(s=>s.trim()).filter(Boolean); }));
+    } else {
+      tr.appendChild(inTd("enc", w.en, v=>WORDS[idx].en=v));
+      tr.appendChild(inTd("csc", w.cs, v=>WORDS[idx].cs=v));
+    }
     const tdAlways=document.createElement("td");
     const ab=document.createElement("button"); ab.className="always-btn"+(w.always?" on":"");
     ab.innerHTML='<span class="bx">'+(w.always?"☑":"☐")+'</span> Always use';
-    ab.title="Always include this word in every game (max "+MAX_ALWAYS+")";
+    ab.title="Always include this in every game (max "+MAX_ALWAYS+")";
     ab.addEventListener("click",()=>{
-      if(!w.always && alwaysCount()>=MAX_ALWAYS){
-        flash("Max "+MAX_ALWAYS+" always-use words","no");
-        return;
-      }
+      if(!w.always && alwaysCount()>=MAX_ALWAYS){ flash("Max "+MAX_ALWAYS+" always-use items","no"); return; }
       w.always=!w.always;
-      saveDict(teacherLang,teacherYear);      /* persist the tick immediately */
+      saveDict(teacherLang,teacherYear);
       ab.classList.toggle("on",w.always);
       ab.querySelector(".bx").textContent=w.always?"☑":"☐";
       updateAlwaysInfo();
     });
     tdAlways.appendChild(ab);
     const tdRm=document.createElement("td");
-    const rm=document.createElement("button"); rm.className="rm"; rm.textContent="🗑"; rm.title="Remove this word";
+    const rm=document.createElement("button"); rm.className="rm"; rm.textContent="🗑"; rm.title="Remove";
     rm.addEventListener("click",()=>{WORDS.splice(idx,1); renderTeacher(el("search").value);});
     tdRm.appendChild(rm);
-    tr.appendChild(tdEn); tr.appendChild(tdCs); tr.appendChild(tdAlways); tr.appendChild(tdRm); body.appendChild(tr);
+    tr.appendChild(tdAlways); tr.appendChild(tdRm); body.appendChild(tr);
   });
   el("wordCount").textContent=WORDS.length;
   el("wordCountYear").textContent=teacherYear;
   el("wordCountLang").textContent=langLabel(teacherLang);
+  el("wordNoun").textContent = sentMode?"sentences":"words";
   updateAlwaysInfo();
 }
 function renderTeacherLangSel(){
@@ -1504,7 +1728,8 @@ function buildYearToggle(){
   const wrap=el("yearToggle"); wrap.innerHTML="";
   langYears(teacherLang).forEach(y=>{
     const b=document.createElement("button");
-    b.textContent="Year "+y;
+    b.dataset.year=y;
+    b.textContent=(yearType(teacherLang,y)==="sentences"?"📝 ":"🔤 ")+"Year "+y;
     b.className=(y===teacherYear?"active":"");
     b.addEventListener("click",()=>switchTeacherYear(y));
     wrap.appendChild(b);
@@ -1527,7 +1752,7 @@ function renderManageRow(){
 }
 function switchTeacherYear(y){
   teacherYear=String(y); WORDS=ensure(teacherLang,teacherYear);
-  [...el("yearToggle").children].forEach(b=>b.classList.toggle("active", b.textContent==="Year "+teacherYear));
+  [...el("yearToggle").children].forEach(b=>b.classList.toggle("active", b.dataset.year===teacherYear));
   renderManageRow();
   el("search").value="";
   renderTeacher("");
@@ -1546,7 +1771,9 @@ function switchTeacherLang(lang){
 }
 
 /* ---- generic input modal ---- */
-let inputCb=null;
+let inputCb=null, inputType="words";
+function setTypeActive(){ [...el("inputTypeRow").children].forEach(b=>b.classList.toggle("active", b.dataset.type===inputType)); }
+el("inputTypeRow").querySelectorAll(".type-opt").forEach(btn=>btn.addEventListener("click",()=>{ inputType=btn.dataset.type; setTypeActive(); }));
 function askInput(opts){
   el("inputTitle").textContent=opts.title;
   el("inputDesc").textContent=opts.desc||"";
@@ -1554,34 +1781,37 @@ function askInput(opts){
   const B=el("inputB");
   if(opts.b){ B.classList.remove("hidden"); B.type="text"; B.placeholder=opts.bPlaceholder||""; B.value=opts.bValue||""; }
   else{ B.classList.add("hidden"); B.value=""; }
+  const TR=el("inputTypeRow");
+  if(opts.typeChoice){ TR.classList.remove("hidden"); inputType=opts.typeDefault||"words"; setTypeActive(); }
+  else{ TR.classList.add("hidden"); }
   inputCb=opts.ok;
   el("inputModal").classList.remove("hidden");
   setTimeout(()=>A.focus(),30);
 }
 function closeInput(){ inputCb=null; el("inputModal").classList.add("hidden"); }
-el("inputOk").addEventListener("click",()=>{ const cb=inputCb; const a=el("inputA").value.trim(); const b=el("inputB").value.trim(); closeInput(); if(cb) cb(a,b); });
+el("inputOk").addEventListener("click",()=>{ const cb=inputCb; const a=el("inputA").value.trim(); const b=el("inputB").value.trim(); const t=inputType; closeInput(); if(cb) cb(a,b,t); });
 el("inputCancel").addEventListener("click",closeInput);
 el("inputA").addEventListener("keydown",e=>{ if(e.key==="Enter" && el("inputB").classList.contains("hidden")) el("inputOk").click(); });
 el("inputB").addEventListener("keydown",e=>{ if(e.key==="Enter") el("inputOk").click(); });
 
 /* ---- add year / create + delete dictionaries ---- */
 function addYearFlow(){
-  askInput({ title:"Add a year group", desc:"Name or number for the new year (e.g. 8). It starts empty — add or import words after.", aPlaceholder:"e.g. 8", ok:(name)=>{
+  askInput({ title:"Add a year group", desc:"Pick what this year holds, then name it (e.g. 8). It starts empty — add or import after.", aPlaceholder:"e.g. 8", typeChoice:true, typeDefault:"words", ok:(name,_,type)=>{
     if(!name) return;
     if(langYears(teacherLang).includes(name)){ flash("That year already exists","no"); return; }
-    registry.langs[teacherLang].years.push(name); saveRegistry();
+    registry.langs[teacherLang].years.push(name); setYearType(teacherLang,name,type||"words"); saveRegistry();
     ensure(teacherLang,name); saveDict(teacherLang,name);
     teacherYear=name; WORDS=ensure(teacherLang,name);
     buildYearToggle(); renderManageRow(); el("search").value=""; renderTeacher("");
-    flash("Added Year "+name,"ok");
+    flash("Added Year "+name+(type==="sentences"?" (sentences)":""),"ok");
   }});
 }
 function createDictionaryFlow(){
-  askInput({ title:"Create a new dictionary", desc:"Add a new language pair (Czech ↔ …). It starts with an empty Year 1.", aPlaceholder:"Language name, e.g. French", b:true, bPlaceholder:"Flag emoji (optional), e.g. 🇫🇷", ok:(label,flag)=>{
+  askInput({ title:"Create a new dictionary", desc:"New language pair (Czech ↔ …). Choose what its first year holds.", aPlaceholder:"Language name, e.g. French", b:true, bPlaceholder:"Flag emoji (optional), e.g. 🇫🇷", typeChoice:true, typeDefault:"words", ok:(label,flag,type)=>{
     if(!label){ flash("Enter a language name","no"); return; }
     const id=slugId(label);
     registry.order.push(id);
-    registry.langs[id]={ label:label, flag:(flag||"🌐"), years:["1"] };
+    registry.langs[id]={ label:label, flag:(flag||"🌐"), years:["1"], yearType:{ "1":(type||"words") } };
     saveRegistry(); ensure(id,"1"); saveDict(id,"1");
     switchTeacherLang(id);
     flash("Created Czech ↔ "+label,"ok");
@@ -1589,9 +1819,10 @@ function createDictionaryFlow(){
 }
 function deleteYearFlow(){
   if(langYears(teacherLang).length<=1) return;
-  if(!confirm("Delete Year "+teacherYear+" of Czech ↔ "+langLabel(teacherLang)+"? Its words will be removed.")) return;
+  if(!confirm("Delete Year "+teacherYear+" of Czech ↔ "+langLabel(teacherLang)+"? Its entries will be removed.")) return;
   const y=teacherYear;
   registry.langs[teacherLang].years = registry.langs[teacherLang].years.filter(x=>x!==y);
+  clearYearType(teacherLang,y);
   saveRegistry(); removeWords(teacherLang,y);
   teacherYear=langYears(teacherLang)[0]; WORDS=ensure(teacherLang,teacherYear);
   buildYearToggle(); renderManageRow(); el("search").value=""; renderTeacher("");
@@ -1678,11 +1909,17 @@ function goHome(){
 cornerLogo.addEventListener("click", goHome);
 
 /* Start Game -> pick language -> pick year -> play (language cards built dynamically in openLangModal) */
-el("startBtn").addEventListener("click",openLangModal);
-el("langBack").addEventListener("click",()=>showScreen("startScreen"));
+el("startBtn").addEventListener("click",openModeModal);
+el("modeWords").addEventListener("click",()=>openLangModal("words"));
+el("modeSentences").addEventListener("click",()=>openLangModal("sentences"));
+el("modeBack").addEventListener("click",()=>showScreen("startScreen"));
+el("langBack").addEventListener("click",()=>showScreen("modeScreen"));
 el("yearBack").addEventListener("click",()=>showScreen("langScreen"));
 el("playAgainBtn").addEventListener("click",()=>startGame(playLang,playYear)); /* replay same language+year */
 el("nextRoundBtn").addEventListener("click",nextRound);
+el("sentSetupBack").addEventListener("click",()=>showScreen("yearScreen"));
+el("sentStartBtn").addEventListener("click",startSentGame);
+el("sentPlayAgainBtn").addEventListener("click",startSentGame);
 
 el("tabPlay").addEventListener("click",()=>switchTab("play"));
 el("tabTeacher").addEventListener("click",()=>switchTab("teacher"));
@@ -1697,18 +1934,19 @@ function switchTab(which){
 
 el("search").addEventListener("input",e=>renderTeacher(e.target.value));
 el("addRow").addEventListener("click",()=>{
-  WORDS.unshift({en:"",cs:""}); el("search").value=""; renderTeacher("");
-  const first=el("editBody").querySelector("input.enc"); if(first) first.focus();
+  const sm = yearType(teacherLang,teacherYear)==="sentences";
+  WORDS.unshift(sm?{en:"",cs:"",wrong:[]}:{en:"",cs:""});
+  el("search").value=""; renderTeacher("");
+  const first=el("editBody").querySelector("input"); if(first) first.focus();
 });
 /* ---- Import list from Excel / CSV ---- */
 let pendingImport = null;
 function looksLikeHeader(a,b){
-  const h=s=>String(s||"").trim().toLowerCase();
-  const en=h(a), cs=h(b);
-  return ["english","en","anglicky","angličtina","word","words","slovo"].includes(en)
-      || ["czech","cs","česky","čeština","cesky","cestina","překlad","preklad","translation"].includes(cs);
+  const s=(String(a||"")+" "+String(b||"")).toLowerCase();
+  return /(english|anglick|czech|česky|čeština|cesky|cestina|slovo|word|correct|wrong|sentence|věta|veta|překlad|preklad|answer)/.test(s);
 }
 function parseImport(file){
+  const sm = yearType(teacherLang,teacherYear)==="sentences";
   const reader=new FileReader();
   reader.onload=e=>{
     let rows;
@@ -1722,16 +1960,25 @@ function parseImport(file){
     if(rows.length && looksLikeHeader(rows[0][0], rows[0][1])) start=1;
     const seen=new Set(), pairs=[];
     for(let i=start;i<rows.length;i++){
-      const en=String(rows[i][0]==null?"":rows[i][0]).trim();
-      const cs=String(rows[i][1]==null?"":rows[i][1]).trim();
-      if(!en || !cs) continue;
-      const k=en.toLowerCase()+""+cs.toLowerCase();
-      if(seen.has(k)) continue; seen.add(k);
-      pairs.push({en,cs});
+      const row=rows[i]||[];
+      if(sm){
+        const cs=String(row[0]==null?"":row[0]).trim();
+        const en=String(row[1]==null?"":row[1]).trim();
+        if(!cs || !en) continue;
+        const wrong=[]; for(let c=2;c<row.length;c++){ const v=String(row[c]==null?"":row[c]).trim(); if(v) wrong.push(v); }
+        const k=cs.toLowerCase()+"||"+en.toLowerCase(); if(seen.has(k)) continue; seen.add(k);
+        pairs.push({en,cs,wrong});
+      } else {
+        const en=String(row[0]==null?"":row[0]).trim();
+        const cs=String(row[1]==null?"":row[1]).trim();
+        if(!en || !cs) continue;
+        const k=en.toLowerCase()+"||"+cs.toLowerCase(); if(seen.has(k)) continue; seen.add(k);
+        pairs.push({en,cs});
+      }
     }
-    if(!pairs.length){ flash("No valid word pairs found","no"); return; }
+    if(!pairs.length){ flash("No valid "+(sm?"sentences":"word pairs")+" found","no"); return; }
     pendingImport = pairs;
-    el("importTitle").textContent="Import "+pairs.length+" word pair"+(pairs.length===1?"":"s");
+    el("importTitle").textContent="Import "+pairs.length+" "+(sm?"sentence":"word pair")+(pairs.length===1?"":"s");
     el("importBody").innerHTML="Read <b>"+pairs.length+"</b> pairs from <b>"+ (file.name.replace(/</g,"&lt;")) +"</b>.<br>Add them to the current <b>Czech ↔ "+escapeHtml(langLabel(teacherLang))+" · Year "+teacherYear+"</b> list, or replace it?";
     el("importModal").classList.remove("hidden");
   };
@@ -1739,7 +1986,7 @@ function parseImport(file){
 }
 function applyImport(mode){
   if(!pendingImport) return;
-  const fresh=pendingImport.map(w=>({en:w.en,cs:w.cs}));
+  const fresh=pendingImport.map(w=>{ const o={en:w.en,cs:w.cs}; if(w.wrong&&w.wrong.length) o.wrong=w.wrong.slice(); return o; });
   if(mode==="replace"){ DICTS[teacherLang][teacherYear]=fresh; }
   else{ DICTS[teacherLang][teacherYear]=DICTS[teacherLang][teacherYear].concat(fresh); }
   WORDS = DICTS[teacherLang][teacherYear];
@@ -1748,7 +1995,7 @@ function applyImport(mode){
   el("importModal").classList.add("hidden");
   el("search").value="";
   renderTeacher("");
-  flash((mode==="replace"?"Replaced with ":"Added ")+n+" words (Year "+teacherYear+")","ok");
+  flash((mode==="replace"?"Replaced with ":"Added ")+n+" "+(yearType(teacherLang,teacherYear)==="sentences"?"sentences":"words")+" (Year "+teacherYear+")","ok");
 }
 el("importBtn").addEventListener("click",()=>el("importFile").click());
 el("importFile").addEventListener("change",e=>{
